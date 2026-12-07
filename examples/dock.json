@@ -117,6 +117,13 @@
       "raw": 60200
     },
     {
+      "id": "l4-entry",
+      "source": "cam",
+      "lane": "L4",
+      "kind": "entry",
+      "raw": 771
+    },
+    {
       "id": "l5-touch-a",
       "source": "pad",
       "lane": "L5",
@@ -136,6 +143,20 @@
       "lane": "L5",
       "kind": "leave",
       "raw": 758
+    },
+    {
+      "id": "l5-spare-entry",
+      "source": "spare",
+      "lane": "L5",
+      "kind": "entry",
+      "raw": 773
+    },
+    {
+      "id": "l5-entry-cross",
+      "source": "cam",
+      "lane": "L5",
+      "kind": "entry",
+      "raw": 799
     },
     {
       "id": "l5-touch2",

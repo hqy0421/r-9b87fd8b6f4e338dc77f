@@ -125,7 +125,8 @@ function renderObservations(chart, observations, positions, range, x) {
       continue;
     }
     const [a, b] = edges;
-    const y = positions.get(signal.lane ?? "") + (signal.kind === "leave" ? 9 : -8);
+    const y = positions.get(signal.lane ?? "")
+      + (signal.kind === "leave" ? 9 : signal.kind === "entry" ? -16 : -8);
     const css = `signal-${signal.kind}`;
     const label = `${signal.id} · ${signal.kind} · ${bounds(time)}`;
     if (b - a <= 1) {
@@ -172,7 +173,7 @@ export function renderTimeline(out, replay, laneReports, lane, fit) {
   scroller.tabIndex = 0;
   scroller.append(chart);
   const legend = element("p",
-    "Pale blocks show planned windows. Green marks are touches, orange marks are departures, and violet marks are starts.",
+    "Pale blocks show planned windows. Green marks are touches, orange marks are departures, blue marks are water entries, and violet marks are starts.",
     "legend",
   );
   scroller.append(legend);

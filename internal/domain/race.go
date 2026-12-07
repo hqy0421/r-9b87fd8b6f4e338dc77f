@@ -25,6 +25,7 @@ const (
 	Start EventKind = "start"
 	Touch EventKind = "touch"
 	Leave EventKind = "leave"
+	Entry EventKind = "entry"
 )
 
 type Bounds struct {
@@ -134,7 +135,7 @@ func (t Trial) Validate() error {
 		switch {
 		case sig.Kind == Start && kind == Timer && sig.Lane == "":
 		case sig.Kind == Touch && kind == Pad && lanes[sig.Lane]:
-		case sig.Kind == Leave && kind == Video && lanes[sig.Lane]:
+		case (sig.Kind == Leave || sig.Kind == Entry) && kind == Video && lanes[sig.Lane]:
 		default:
 			return invalid("signal %s: source, event kind or lane disagree", sig.ID)
 		}

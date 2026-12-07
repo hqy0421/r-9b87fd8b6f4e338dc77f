@@ -36,16 +36,20 @@ export function writeOverview(nodes, snapshot, inspect) {
     metric("Open inspection findings", brief.finding_counts.open),
   );
   const lanes = brief.lanes.map(row => [
-    row.lane, row.planned, tally(row.touches), row.planned > 1 ? tally(row.leaves) : null,
+    row.lane, row.planned, tally(row.touches), tally(row.entries),
+    row.planned > 1 ? tally(row.leaves) : null,
     `${row.mapped_total} / ${row.signal_total}`,
   ]);
   nodes.lanes.replaceChildren(table(
-    ["Lane", "Planned legs", "Touch picks", "Leave picks", "Mapped signals"],
+    ["Lane", "Planned legs", "Touch picks", "Entry picks", "Leave picks", "Mapped signals"],
     lanes, "Lane coverage", "This trial has no planned lanes.",
   ));
   const splits = [];
   for (const row of review.splits) {
     splits.push(measurementRow(row, "Swim", row.swim, inspect));
+    if (row.entry_swim) {
+      splits.push(measurementRow(row, "Entry swim", row.entry_swim, inspect));
+    }
     if (row.exchange) {
       splits.push(measurementRow(row, "Exchange", row.exchange, inspect));
     }

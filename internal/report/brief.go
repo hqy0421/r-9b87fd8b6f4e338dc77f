@@ -134,8 +134,10 @@ func WriteCalibrationCSV(w io.Writer, brief Brief) error {
 func WriteLaneCSV(w io.Writer, brief Brief) error {
 	header := []string{
 		"trial", "revision", "lane", "planned", "window_start_ms", "window_end_ms",
-		"touch_observed", "touch_missing", "touch_ambiguous", "leave_observed",
-		"leave_missing", "leave_ambiguous", "native_signals", "mapped_signals",
+		"touch_observed", "touch_missing", "touch_ambiguous",
+		"entry_observed", "entry_missing", "entry_ambiguous",
+		"leave_observed", "leave_missing", "leave_ambiguous",
+		"native_signals", "mapped_signals",
 	}
 	out := csv.NewWriter(w)
 	if err := out.Write(header); err != nil {
@@ -151,6 +153,7 @@ func WriteLaneCSV(w io.Writer, brief Brief) error {
 		if err := out.Write([]string{
 			brief.Trial, revision, lane.Lane, countText(lane.Planned), first, last,
 			countText(lane.Touches.Observed), countText(lane.Touches.Missing), countText(lane.Touches.Ambiguous),
+			countText(lane.Entries.Observed), countText(lane.Entries.Missing), countText(lane.Entries.Ambiguous),
 			countText(lane.Leaves.Observed), countText(lane.Leaves.Missing), countText(lane.Leaves.Ambiguous),
 			countText(lane.SignalTotal), countText(lane.MappedTotal),
 		}); err != nil {

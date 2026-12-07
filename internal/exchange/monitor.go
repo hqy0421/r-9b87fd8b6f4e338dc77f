@@ -27,6 +27,7 @@ type LaneMonitor struct {
 	Lane        string    `json:"lane"`
 	Planned     int       `json:"planned"`
 	Touches     PickTally `json:"touches"`
+	Entries     PickTally `json:"entries"`
 	Leaves      PickTally `json:"leaves"`
 	SignalTotal int       `json:"signal_total"`
 	MappedTotal int       `json:"mapped_total"`
@@ -52,6 +53,9 @@ func AssessLanes(trial domain.Trial, replay Replay) []LaneMonitor {
 			continue
 		}
 		reports[i].Touches.collect(boundary.Touch)
+		if boundary.Entry != nil {
+			reports[i].Entries.collect(*boundary.Entry)
+		}
 		if boundary.Leave != nil {
 			reports[i].Leaves.collect(*boundary.Leave)
 		}

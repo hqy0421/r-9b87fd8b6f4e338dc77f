@@ -50,12 +50,13 @@ export class ObservationsView {
   }
 
   filtered() {
-    const {lane, source, status, search} = Object.fromEntries(new FormData(this.form));
+    const {lane, source, status, kind, search} = Object.fromEntries(new FormData(this.form));
     const term = search.trim().toLowerCase();
     return this.observations.filter(item => {
       return (!lane || (item.signal.lane ?? "-start") === lane)
         && (!source || item.signal.source === source)
         && (!status || item.status === status)
+        && (!kind || item.signal.kind === kind)
         && (!term || item.signal.id.toLowerCase().includes(term));
     });
   }

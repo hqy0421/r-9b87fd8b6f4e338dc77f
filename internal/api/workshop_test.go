@@ -50,12 +50,13 @@ func TestWorkshopUsesNativeReplayAndRevisionBoundExports(t *testing.T) {
 			t.Fatalf("invalid %s export: %v %v", sheet, rows, err)
 		}
 	}
-	data := request(t, handler, "GET", desk+"/readings.csv?source=spare&status=uncalibrated&revision=1", nil, 200)
+	data := request(t, handler, "GET", desk+"/readings.csv?source=spare&status=uncalibrated&kind=leave&revision=1", nil, 200)
 	rows, err := csv.NewReader(strings.NewReader(string(data))).ReadAll()
 	if err != nil || len(rows) != 2 || rows[1][3] != "spare" || rows[1][7] != "uncalibrated" {
 		t.Fatalf("filtered readings must match real observations: %v %v", rows, err)
 	}
 	request(t, handler, "GET", desk+"/readings.csv?status=other", nil, 400)
+	request(t, handler, "GET", desk+"/readings.csv?kind=backflip", nil, 400)
 	request(t, handler, "PUT", "/trials/dock-practice/marks", fixture(t, "camera-shift.json"), 200)
 	request(t, handler, "GET", desk+"/calibration.csv?revision=1", nil, 409)
 	request(t, handler, "GET", desk+"/calibration.csv?revision=2", nil, 200)

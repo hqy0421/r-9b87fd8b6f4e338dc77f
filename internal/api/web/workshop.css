@@ -267,6 +267,10 @@ td button {
   stroke: #a4571f;
   fill: #a4571f;
 }
+.timeline-svg .signal-entry {
+  stroke: #1f5fa4;
+  fill: #1f5fa4;
+}
 .timeline-svg .signal-start {
   stroke: #5152a1;
   fill: #5152a1;

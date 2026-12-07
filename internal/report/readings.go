@@ -15,12 +15,18 @@ type ReadingFilter struct {
 	Lane   string
 	Source string
 	Status string
+	Kind   string
 	Search string
 }
 
 func (f ReadingFilter) Validate() bool {
 	switch f.Status {
 	case "", "mapped", "uncalibrated", "outside_calibration":
+	default:
+		return false
+	}
+	switch f.Kind {
+	case "", string(domain.Start), string(domain.Touch), string(domain.Leave), string(domain.Entry):
 	default:
 		return false
 	}
@@ -31,6 +37,9 @@ func (f ReadingFilter) Validate() bool {
 
 func (f ReadingFilter) includes(o clock.Observation, query string) bool {
 	if f.Source != "" && o.Signal.Source != f.Source {
+		return false
+	}
+	if f.Kind != "" && string(o.Signal.Kind) != f.Kind {
 		return false
 	}
 	if f.Status != "" && o.Status != f.Status {

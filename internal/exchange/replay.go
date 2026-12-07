@@ -18,7 +18,12 @@ type Boundary struct {
 	Leg    int           `json:"leg"`
 	Window domain.Window `json:"window"`
 	Touch  Pick          `json:"touch"`
-	Leave  *Pick         `json:"leave,omitempty"`
+	// Entry is the water-entry observation that opens the following leg.
+	// Entries are picked against this leg's window, so an observation whose
+	// interval also reaches the neighbouring window stays ambiguous and can
+	// never be treated as the definite start of both legs.
+	Entry *Pick `json:"entry,omitempty"`
+	Leave *Pick `json:"leave,omitempty"`
 }
 
 type Replay struct {
@@ -52,9 +57,18 @@ func Build(t domain.Trial) Replay {
 	}
 	r.Start = pick(starts, nil)
 	for _, lane := range t.Lanes {
+		observations := byLane[lane.ID]
 		for i, w := range lane.Windows {
-			touches, leaves := candidates(byLane[lane.ID], w)
+			touches, leaves := candidates(observations, w)
+			entries := entryCandidates(observations, w)
 			b := Boundary{Lane: lane.ID, Leg: i + 1, Window: w, Touch: pick(touches, &w)}
+			// An entry observed around leg i's wall belongs to the swimmer of
+			// leg i+1. Only a unique, fully contained pick is promoted; an
+			// entry shared with a neighbouring window stays ambiguous.
+			if i < len(lane.Windows)-1 {
+				entry := pick(entries, &w)
+				b.Entry = &entry
+			}
 			if i < len(lane.Windows)-1 {
 				outgoing := pick(leaves, &w)
 				b.Leave = &outgoing
@@ -78,6 +92,23 @@ func candidates(observations []clock.Observation, window domain.Window) (touches
 		}
 	}
 	return touches, leaves
+}
+
+// entryCandidates keeps the closed-interval vs half-open-window rule used for
+// touches and leaves, so an entry straddling two adjacent windows remains a
+// candidate in both and cannot be assigned as a definite start to either leg.
+func entryCandidates(observations []clock.Observation, window domain.Window) []clock.Observation {
+	var entries []clock.Observation
+	for _, o := range observations {
+		if o.Signal.Kind != domain.Entry {
+			continue
+		}
+		if o.Time.Hi < window.From || o.Time.Lo >= window.To {
+			continue
+		}
+		entries = append(entries, o)
+	}
+	return entries
 }
 
 func pick(observations []clock.Observation, window *domain.Window) Pick {

@@ -94,7 +94,7 @@ func (s server) workshopCSV(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query()
 		filter := report.ReadingFilter{
 			Lane: query.Get("lane"), Source: query.Get("source"),
-			Status: query.Get("status"), Search: query.Get("search"),
+			Status: query.Get("status"), Kind: query.Get("kind"), Search: query.Get("search"),
 		}
 		if !filter.Validate() {
 			fail(w, fmt.Errorf("%w: invalid observation filter", domain.ErrInvalid))

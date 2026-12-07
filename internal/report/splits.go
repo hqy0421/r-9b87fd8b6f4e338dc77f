@@ -17,10 +17,14 @@ type Measurement struct {
 }
 
 type Split struct {
-	Lane     string       `json:"lane"`
-	Leg      int          `json:"leg"`
-	Swim     Measurement  `json:"swim"`
-	Exchange *Measurement `json:"exchange,omitempty"`
+	Lane string      `json:"lane"`
+	Leg  int         `json:"leg"`
+	Swim Measurement `json:"swim"`
+	// EntrySwim is the in-water run from water entry to touch. It is only
+	// present when the entry observation has a single legal owner; otherwise
+	// it stays nil and the competing observation is exposed through the pick.
+	EntrySwim *Measurement `json:"entry_swim,omitempty"`
+	Exchange  *Measurement `json:"exchange,omitempty"`
 }
 
 type Review struct {
@@ -35,6 +39,10 @@ func Assemble(replay exchange.Replay) Review {
 		times[observation.Signal.ID] = observation.Time
 	}
 	starts := make(map[string]exchange.Pick)
+	// Entry picks live on the preceding boundary: an entry captured around
+	// leg i's wall opens leg i+1. The first leg has no preceding boundary, so
+	// it never gets an entry-based swim here.
+	entries := make(map[string]exchange.Pick)
 	for _, b := range replay.Boundaries {
 		from, ok := starts[b.Lane]
 		if !ok {
@@ -44,10 +52,19 @@ func Assemble(replay exchange.Replay) Review {
 			Lane: b.Lane, Leg: b.Leg,
 			Swim: difference(times, from, b.Touch, false),
 		}
+		if entry, hasEntry := entries[b.Lane]; hasEntry {
+			// Unresolved (missing/ambiguous) entries leave the run blank; the
+			// pick still names every contested candidate.
+			swim := difference(times, entry, b.Touch, false)
+			split.EntrySwim = &swim
+		}
 		if b.Leave != nil {
 			gap := difference(times, b.Touch, *b.Leave, true)
 			split.Exchange = &gap
 			starts[b.Lane] = *b.Leave
+		}
+		if b.Entry != nil {
+			entries[b.Lane] = *b.Entry
 		}
 		result.Splits = append(result.Splits, split)
 	}
@@ -97,6 +114,11 @@ func WriteCSV(w io.Writer, review Review) error {
 		}
 		if err := write("swim", split.Swim); err != nil {
 			return err
+		}
+		if split.EntrySwim != nil {
+			if err := write("entry_swim", *split.EntrySwim); err != nil {
+				return err
+			}
 		}
 		if split.Exchange != nil {
 			if err := write("exchange", *split.Exchange); err != nil {
